@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 #eye{z-index:45;pointer-events:none;display:flex;align-items:center}
 #eye div{position:relative;width:100%;height:150px;background:var(--r);overflow:hidden;clip-path:polygon(0 22%,100% 0,100% 78%,0 100%);animation:eye 1.5s both}
 #eye img{position:absolute;left:50%;width:min(190vw,1100px);transform:translate(-50%,-17%)}
-#eye img.me{transform:translate(-46%,-16.5%)}#eye img.her{transform:translate(-62%,-16.5%)}
+#eye img.me{transform:translate(-46%,-16.5%)}#eye img.her{transform:translate(-62%,-20%)}
 @keyframes eye{0%{transform:scaleY(0)}12%,82%{transform:none}100%{transform:scaleY(0)}}
 /* большая надпись */
 #hit{z-index:46;pointer-events:none;display:grid;place-items:center;text-align:center;animation:hit 1.7s both}
@@ -274,7 +274,7 @@ function choose(q,a){
 }
 function layer(id,html,cls='full'){const d=document.createElement('div');d.id=id;d.className=cls;d.innerHTML=html;document.body.append(d);return d}
 async function hit(text,max=64,snd='hit'){const d=layer('hit',cut(text,max));sfx[snd]();shake();await wait(1700);d.remove()}
-async function eyes(who){const d=layer('eye',`<div><img class="${who}" src="${WHO[who][1]}" alt=""></div>`);sfx.rise();await wait(1500);d.remove()}
+async function eyes(who){const d=layer('eye',`<div><img class="${who}" src="img/eye.webp" alt=""></div>`);sfx.rise();await wait(1500);d.remove()}
 function shake(){if(RM)return;document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake')}
 async function chapter(a,b,setup){
   busy++;const d=layer('card',`${cut(a,58)}<p></p>`);d.querySelector('p').textContent=b;sfx.hit();await wait(420);setup&&setup();await wait(2100);d.classList.add('out');await wait(350);d.remove();busy--;
@@ -430,7 +430,7 @@ async function fade(f){const d=layer('card','');d.style.background='#0b090b';awa
 const BOY=`<img src="img/ok.webp" alt="Мальчик показывает жест окей"><u>GIF</u>`;
 async function l3(){
   const log=$('#log'),K=$('#keys');const add=(t,c='')=>{const m=document.createElement('div');m.className='m '+c;m.textContent=t;log.append(m);while(log.scrollHeight>log.clientHeight+4&&log.children.length>2)log.firstChild.remove();return m};
-  await chapter('Сообщение','Тот же вечер. План Б',()=>{world=null;show('#hud',false);show('#act',false);log.innerHTML='';K.innerHTML='';show('#ph');music('groove')});
+  await chapter('Сообщение','Тот же вечер. План Б',()=>{world=null;show('#hud',false);show('#act',false);log.innerHTML='';log.style.justifyContent='';K.innerHTML='';show('#ph');music('groove')});
   await talk([['me','Раз не вышло лично, напишу.'],['me','Главное, по порядку и не наделать глупостей.']]);
   const parts=[['Слушай, я думал, что ты сегодня будешь на работе',['Привет. Это твой будущий… коллега','Ладно, потом расскажу','Нужен вокалист на свадьбу']],['Хотел пригласить тебя на кофе',['Хотел занять у тебя микрофон','А ты любишь сольфеджио?','Вся группа уже в курсе, не подведи']],['Но тебя не было',['Но кофе закончился','Но я передумал','Но гитарист против']],['Так что приглашаю вот так, письменно',['С уважением, Далер','Ответ нужен через 3 секунды','Удали это сообщение']]];
   const oops=['Нет! Стереть, стереть, стереть!','Палец соскользнул. Фух, не отправил.','Кто это вообще написал?','Нет, так точно не ответит.'];let e=0;
@@ -446,7 +446,7 @@ async function l3(){
   K.innerHTML='';await wait(700);music('');$('#st').textContent='в сети';add('Прочитано','n');await wait(1300);
   $('#st').textContent='печатает…';await wait(1300);const t=add('Прошло 4 секунды. Вечность.','n');await wait(2000);
   $('#st').textContent='в сети';t.textContent='Перестала печатать. Всё пропало.';await wait(2000);$('#st').textContent='печатает…';t.textContent='Опять печатает! Дышим.';await wait(2000);t.remove();
-  sfx.msg();$('#st').textContent='в сети';log.innerHTML='';add(parts[3][0]);const b=add('','h');b.className='m h gif';b.innerHTML=BOY;await wait(3200);
+  sfx.msg();$('#st').textContent='в сети';log.innerHTML='';add(parts[3][0]);const b=add('','h');b.className='m h gif';b.innerHTML=BOY;log.style.justifyContent='flex-start';await wait(3200);
   await talk([['me','И всё?','?'],['me','Ни «да», ни «нет». Просто мальчик и «окей».']]);
   const r=await choose('Как это понимать?',['Это точно «да»','Ну… это же «да»?','Показать гитаристу для перевода']);
   if(r===1)await talk([['me','Мальчик улыбается. Мальчик кивает. Это «да».']]);
@@ -545,7 +545,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)size();if(
 document.fonts?.ready.then(()=>{$('#logo').innerHTML=cut('В унисон',84)});
 const m=/^#l([1-5])$/.exec(location.hash);if(m)$('#start').onclick=()=>{audio();run(m[1]-1)};
 window.game={P,free,get world(){return world},get busy(){return busy},get adv(){return adv},get song(){return{snd:Object.keys(SND).length,mus:!!mSrc,mode,buf:!!songBuf,on:!!songSrc,gain:voc&&voc.gain.value,f:lp&&lp.frequency.value,ac:ac&&ac.state}}};
-window.keep=['me','her','boss','guit','drum','snd','vox','ok','ava','barp','barp2'].map(n=>pic(n));ready();
+window.keep=['me','her','boss','guit','drum','snd','vox','ok','ava','eye','barp','barp2'].map(n=>pic(n));ready();
 requestAnimationFrame(loop);
 }
 </script>
