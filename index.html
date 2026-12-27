@@ -252,7 +252,7 @@ const sfx={
   msg:()=>play('msg',.8)||ac&&[81,88].forEach((n,i)=>tone(n,ac.currentTime+i*.08,.16,'sine',.25,master))
 };
 /* ===== ДИАЛОГИ ===== */
-const WHO={me:['Далер','img/me.webp'],her:['Гульшан','img/her.webp'],boss:['Руководитель','img/boss.webp'],drum:['Барабанщик','img/drum.webp'],snd:['Звукач','img/snd.webp'],vox:['Певец','img/vox.webp'],bass:['Гитарист','img/guit.webp'],bar:['Бариста'],'':['']};
+const WHO={me:['Далер','img/me.webp'],her:['Гульшан','img/her.webp'],boss:['Руководитель','img/boss.webp'],drum:['Барабанщик','img/drum.webp'],snd:['Звукач','img/snd.webp'],vox:['Певец','img/vox.webp'],bass:['Гитарист','img/guit.webp'],bar:['Бариста'],both:['Далер и Гульшан'],'':['']};
 let adv=null,busy=0,lastP='';
 async function say(who,text,emo){
   busy++;let[n,img]=WHO[who];const sd=who==='me'?'me':'her';if(who==='boss'&&!$('#bt').classList.contains('hide'))img=null;
@@ -565,7 +565,7 @@ async function l5(){
         close();await up()}},
       {at:p=>p.x>920,fn:async()=>{await say('her','…а ещё у них танцы. Ты видел их танцы?');await say('me','Семь человек, и никто не врезался. У нас на сцене четверо, и то каждый раз авария.');await say('her','А ты что слушаешь?');await say('me','Рок. Чтобы погромче.');close();await up()}},
       {at:p=>p.x>1210,fn:async()=>{await say('me','А мальчик в гифке, это было «да»?');await say('her','Это было «окей».');await say('me','А «окей» — это «да»?');await say('her','Ну ты же здесь.');close();await up()}},
-      {at:p=>p.x>1520,fn:async()=>{her.follow=false;await Promise.all([moveTo(P,1632,232,90),moveTo(her,1586,232,90)]);P.dir='d';her.dir='d';if(songBuf){music('');songStart(42.7,.75)}await say('her','Уже поздно…');await say('me','Да. Пора по домам.');await say('','Никто не встал.');await say('her','Ещё пять минут?');await say('me','Ещё пять минут.','♥');await say('','Эти пять минут так и не закончились.');close();hearts(40,1610,184);sfx.rise();await wait(1500);w.done()}}]});
+      {at:p=>p.x>1520,fn:async()=>{her.follow=false;await Promise.all([moveTo(P,1632,232,90),moveTo(her,1586,232,90)]);P.dir='d';her.dir='d';if(songBuf){music('');songStart(42.7,.75)}await say('her','Уже поздно…');await say('me','Да. Пора по домам.');await say('','Никто не встал.');await say('both','Ещё пять минут?');await say('','Сказали оба. В унисон.');await say('','Эти пять минут так и не закончились.');close();hearts(40,1610,184);sfx.rise();await wait(1500);w.done()}}]});
   await chapter('Чуть подальше','Кофейня закрылась. До её дома две минуты',()=>{enter(w,110,270,'r');music('sad')});
   await over();
 }
