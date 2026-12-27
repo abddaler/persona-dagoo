@@ -5,6 +5,14 @@
 <title>В унисон</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="В унисон">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#e3001f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Rubik+Mono+One&display=swap">
 <style>
 :root{color-scheme:dark;--r:#e3001f;--k:#0b090b;--w:#fff;--y:#ffd84a;--big:'Rubik Mono One','Arial Black',sans-serif}
@@ -28,6 +36,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 @keyframes pulse{to{transform:rotate(-2deg) scale(1.07)}}
 #joy{position:fixed;width:108px;height:108px;margin:-54px 0 0 -54px;border:5px solid #fff;box-shadow:0 0 0 3px #0b090b,inset 0 0 0 3px #0b090b;background:#0b090b55;border-radius:50%;pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;background:var(--r);border:4px solid #fff;border-radius:50%}
+#fsc{pointer-events:auto;position:absolute;right:12px;top:10px;width:48px;height:48px;background:var(--w);color:var(--k);border:4px solid var(--k);font-size:26px;line-height:1;padding:0}
+#how{z-index:70;background:#000c;display:grid;place-items:center;padding:20px}#how>div{background:var(--k);border:5px solid #fff;padding:24px 22px;width:min(92vw,420px);font-size:19px;transform:rotate(-1deg)}#how h2{font:400 20px/1.25 var(--big);margin:0 0 12px}#how ol{margin:0 0 18px;padding-left:26px;line-height:1.5}#how b{color:var(--y)}#how button{background:var(--y);color:#000;font:400 16px/1 var(--big);padding:16px 22px}
 /* диалог */
 #dlg{z-index:20;cursor:pointer;background:linear-gradient(#0000 35%,#000a)}
 #dlg img{position:absolute;bottom:70px;height:min(56vh,560px);filter:drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 -3px #fff) drop-shadow(9px 7px var(--r))}
@@ -136,7 +146,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 <body>
 <div id="turn" class="full">Поверни телефон вертикально</div>
 <canvas id="c" aria-label="Игровое поле"></canvas>
-<div id="hud" class="full hide"><div id="place"></div><div id="goal"></div><div id="meter" class="hide"></div></div>
+<div id="hud" class="full hide"><button class="fs hide" id="fsc" aria-label="На весь экран">⛶</button><div id="place"></div><div id="goal"></div><div id="meter" class="hide"></div></div>
 <div id="joy" class="hide"><i></i></div>
 <button id="act" class="hide">Осмотреть</button>
 <div id="ph" class="full hide"><div class="scr"><header><span></span><b>Гульшан<small id="st">была недавно</small></b></header><div id="log"></div></div><div id="keys"></div></div>
@@ -147,7 +157,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 <div id="opt" class="full hide"></div>
 <div id="title" class="full"><div class="rays"></div><div class="tear"></div><img class="a" src="img/me.webp" alt="Далер"><img class="b" src="img/her.webp" alt="Гульшан">
 <header><div id="logo"></div><br><p>По реальным событиям. Ты играешь за Далера</p></header>
-<nav><button class="go" id="start">Начать</button><button class="sub hide" id="cont">Продолжить</button></nav></div>
+<nav><button class="go" id="start">Начать</button><button class="sub hide" id="cont">Продолжить</button><button class="sub hide fs">⛶ На весь экран</button></nav></div>
 <script>
 {
 /* ===== НАСТРОЙКИ ===== */
@@ -531,6 +541,15 @@ async function finale(){
   $('#cc').onclick=()=>{$('#tip').textContent='Не здесь! Звонить нужно с твоего телефона';sfx.no();shake()};
   e.querySelector('.sub').onclick=()=>{e.remove();songStop(.6);run(0)};
 }
+/* ===== ВЕСЬ ЭКРАН ===== */
+const root=document.documentElement,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,rfs=root.requestFullscreen||root.webkitRequestFullscreen;
+const alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches,ios=/iP(hone|ad|od)/.test(navigator.userAgent),canFs=rfs&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function fsShow(){for(const b of document.querySelectorAll('.fs'))b.classList.toggle('hide',!!fsOn()||alone||!(canFs||(ios&&self===top)&&b.id!=='fsc'))}
+function goFs(){if(canFs){try{const q=rfs.call(root,{navigationUI:'hide'});q&&q.catch&&q.catch(()=>{})}catch{}return}
+  const d=layer('how','<div><h2>На iPhone это делается так</h2><ol><li>Нажми <b>Поделиться</b> в Safari (квадрат со стрелкой)</li><li>Выбери <b>На экран «Домой»</b></li><li>Открой игру с нового значка</li></ol><button>Понятно</button></div>');d.querySelector('button').onclick=()=>d.remove()}
+for(const b of document.querySelectorAll('.fs'))b.onclick=()=>{b.blur();goFs()};
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{fsShow();size();setTimeout(size,300)});
+fsShow();
 /* ===== ЗАПУСК ===== */
 const LV=[l1,l2,l3,l4,l5],KEY='coffee-game-ch';
 const save=n=>{try{localStorage.setItem(KEY,n)}catch{}},load=()=>{try{return +localStorage.getItem(KEY)||0}catch{return 0}};

@@ -1,0 +1,17 @@
+{
+ "name": "В унисон",
+ "short_name": "В унисон",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "portrait",
+ "background_color": "#e3001f",
+ "theme_color": "#e3001f",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
