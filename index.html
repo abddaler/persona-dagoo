@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Приглашение на кофе</title>
+<title>В унисон</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Rubik+Mono+One&display=swap">
@@ -584,14 +584,14 @@ async function finale(){
 const LV=[l1,l2,l3,l4,l5],KEY='coffee-game-ch';
 const save=n=>{try{localStorage.setItem(KEY,n)}catch{}},load=()=>{try{return +localStorage.getItem(KEY)||0}catch{return 0}};
 async function run(n){show('#title',false);for(let i=n;i<LV.length;i++){save(i);await LV[i]()}await finale()}
-$('#logo').innerHTML=cut('Приглашение на кофе',60);
+$('#logo').innerHTML=cut('В унисон',84);
 $('#start').onclick=()=>{audio();run(0)};
 const ch=load();if(ch>0&&ch<5){show('#cont');$('#cont').textContent=`Продолжить с главы ${ch+1}`}
 $('#cont').onclick=()=>{audio();run(ch)};
 addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()},true);
 addEventListener('pageshow',size);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)size();if(ac)document.hidden?ac.suspend():ac.resume()});
-document.fonts?.ready.then(()=>{$('#logo').innerHTML=cut('Приглашение на кофе',60)});
+document.fonts?.ready.then(()=>{$('#logo').innerHTML=cut('В унисон',84)});
 const m=/^#l([1-5])$/.exec(location.hash);if(m)$('#start').onclick=()=>{audio();run(m[1]-1)};
 window.game={P,free,get world(){return world},get busy(){return busy},get adv(){return adv},get song(){return{snd:Object.keys(SND).length,mus:!!mSrc,mode,buf:!!songBuf,on:!!songSrc,gain:voc&&voc.gain.value,f:lp&&lp.frequency.value,ac:ac&&ac.state}}};
 window.keep=['me','her','boss','guit','drum','snd','vox','ok','ava'].map(n=>pic(n));ready();
