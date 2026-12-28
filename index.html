@@ -183,22 +183,27 @@ setTimeout(()=>{open=true;const b=$('#start');b.disabled=$('#cont').disabled=fal
 /* ===== ЗВУК ===== */
 /* запись её пения: song.mp3 рядом со страницей; если не загрузилась, поёт синтезатор */
 let songRaw=grab('song.mp3'),songBuf=null,songSrc=null,lp,echo;
-function songStart(at=0,vol=null){if(!ac||!songBuf)return false;songStop(.05);const s=songSrc=ac.createBufferSource();s.buffer=songBuf;s.loop=true;s.connect(lp);s.start(ac.currentTime+.02,at);echo.gain.value=0;
+let songT0=0,songVol=null;
+function songStart(at=0,vol=null){if(!ac||!songBuf)return false;songStop(.05);songT0=ac.currentTime-at;songVol=vol;const s=songSrc=ac.createBufferSource();s.buffer=songBuf;s.loop=true;s.connect(lp);s.start(ac.currentTime+.02,at);echo.gain.value=0;
   if(vol!==null){const t=ac.currentTime;lp.frequency.setValueAtTime(19000,t);if(vocPan.pan)vocPan.pan.value=0;voc.gain.cancelScheduledValues(t);voc.gain.setValueAtTime(0,t);voc.gain.linearRampToValueAtTime(vol,t+2.5)}return true}
 function songStop(f=1.2){if(!songSrc)return;const s=songSrc,t=ac.currentTime;songSrc=null;if(f>.1){voc.gain.cancelScheduledValues(t);voc.gain.setValueAtTime(voc.gain.value,t);voc.gain.linearRampToValueAtTime(0,t+f)}s.stop(t+f+.05)}
 /* музыка и эффекты на живых сэмплах; пока файл не загрузился, звучит синтезатор */
 const LOOPS={groove:18.461538,battle:13.913043,walk:23.414634,sad:16},SND={},raw={};let mSrc=null;
 for(const n of[...Object.keys(LOOPS),'sax','chord','tss','bell','ok','no','no2','rise','msg','light','tick','hit','step'])raw[n]=grab('snd/'+n+'.mp3');
-function decodeAll(){for(const n in raw)raw[n].then(b=>b&&ac.decodeAudioData(b.slice(0),x=>{SND[n]=x;if(n===mode)playLoop()},()=>{}))}
+function decodeAll(){if(!songBuf)songRaw.then(b=>b&&ac.decodeAudioData(b.slice(0),x=>{songBuf=x},()=>{}));for(const n in raw)if(!SND[n])raw[n].then(b=>b&&ac.decodeAudioData(b.slice(0),x=>{SND[n]=x;if(n===mode)playLoop()},()=>{}))}
 function play(n,v=1,rate=1){if(!ac||!SND[n])return false;const a=ac.createBufferSource(),q=ac.createGain();a.buffer=SND[n];a.playbackRate.value=rate;q.gain.value=v;a.connect(q);q.connect(master);a.start();return true}
 function playLoop(){if(mSrc){const[a,q]=mSrc;q.gain.setTargetAtTime(0,ac.currentTime,.12);a.stop(ac.currentTime+.8);mSrc=null}
   if(!LOOPS[mode]||!SND[mode])return;const a=ac.createBufferSource(),q=ac.createGain(),T=LOOPS[mode];a.buffer=SND[mode];a.loop=true;a.loopStart=T/2;a.loopEnd=T*1.5;a.connect(q);q.connect(mus);a.start(ac.currentTime+.05);mSrc=[a,q]}
 let ac,master,mus,mode='',step=0,nextT=0,voc,vocPan,vStep=0,vNext=0,noiseB;
 const hz=m=>440*2**((m-69)/12);
 function audio(){
-  if(ac){ac.resume();return}
+  if(ac){wake();return}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  if(!(window.AudioContext||window.webkitAudioContext))return;
+  build();setInterval(tick,40);
+}
+function build(){
+  const A=window.AudioContext||window.webkitAudioContext;
   ac=new A();master=ac.createGain();master.gain.value=.8;
   const cp=ac.createDynamicsCompressor();master.connect(cp);cp.connect(ac.destination);
   mus=ac.createGain();mus.gain.value=.6;mus.connect(master);
@@ -206,9 +211,17 @@ function audio(){
   voc=ac.createGain();voc.gain.value=0;vocPan=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
   const dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.28;fb.gain.value=.38;
   lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.connect(voc);echo=ac.createGain();voc.connect(vocPan);vocPan.connect(master);vocPan.connect(echo);echo.connect(dl);
-  songRaw.then(b=>b&&ac.decodeAudioData(b.slice(0),x=>{songBuf=x},()=>{}));dl.connect(fb);fb.connect(dl);fb.connect(master);
-  decodeAll();setInterval(tick,40);
+  dl.connect(fb);fb.connect(dl);fb.connect(master);
+  decodeAll();
 }
+/* После сворачивания iPhone может оставить звук «включённым», но немым. Поэтому на первом касании после возврата собираем его заново и продолжаем с того же места. */
+const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);let away=false,broken=false;
+function rebuild(){
+  const pos=songSrc&&songBuf?(ac.currentTime-songT0)%songBuf.duration:-1,vol=songVol,old=ac;away=broken=false;mSrc=null;songSrc=null;vNext=0;
+  build();nextT=0;old.close().catch(()=>{});ac.resume().catch(()=>{});playLoop();if(pos>=0)songStart(pos,vol);
+}
+function wake(){if(!ac||document.hidden)return;if(ac.state!=='running')ac.resume().catch(()=>{});const c=ac,t=c.currentTime;setTimeout(()=>{if(!document.hidden&&c===ac&&(c.state!=='running'||c.currentTime===t))broken=true},500)}
+function gesture(){if(!ac||document.hidden)return;if(broken||(away&&apple))rebuild();else if(ac.state!=='running')wake()}
 function tone(m,t,d,type,v,out=mus,cutf){
   const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=hz(m);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);
@@ -558,12 +571,13 @@ $('#logo').innerHTML=cut('В унисон',84);
 $('#start').onclick=()=>{audio();run(0)};
 const ch=load();if(ch>0&&ch<5){show('#cont');$('#cont').textContent=`Продолжить с главы ${ch+1}`}
 $('#cont').onclick=()=>{audio();run(ch)};
-addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()},true);
+for(const e of['touchend','pointerup','click','keydown'])addEventListener(e,gesture,true);
 addEventListener('pageshow',size);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)size();if(ac)document.hidden?ac.suspend():ac.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away=true;if(ac)ac.suspend().catch(()=>{})}else{size();wake()}});
+addEventListener('pageshow',wake);addEventListener('focus',wake);
 document.fonts?.ready.then(()=>{$('#logo').innerHTML=cut('В унисон',84)});
 const m=/^#l([1-5])$/.exec(location.hash);if(m)$('#start').onclick=()=>{audio();run(m[1]-1)};
-window.game={P,free,get world(){return world},get busy(){return busy},get adv(){return adv},get song(){return{snd:Object.keys(SND).length,mus:!!mSrc,mode,buf:!!songBuf,on:!!songSrc,gain:voc&&voc.gain.value,f:lp&&lp.frequency.value,ac:ac&&ac.state}}};
+window.game={level(){const a=ac.createAnalyser();master.connect(a);const b=new Float32Array(2048);return new Promise(r=>setTimeout(()=>{a.getFloatTimeDomainData(b);r(+Math.sqrt(b.reduce((q,v)=>q+v*v,0)/2048).toFixed(4))},250))},P,free,get world(){return world},get busy(){return busy},get adv(){return adv},get song(){return{away,broken,pos:songSrc?ac.currentTime-songT0:-1,snd:Object.keys(SND).length,mus:!!mSrc,mode,buf:!!songBuf,on:!!songSrc,gain:voc&&voc.gain.value,f:lp&&lp.frequency.value,ac:ac&&ac.state}}};
 window.keep=['me','her','boss','guit','drum','snd','vox','ok','ava','eye','barp','barp2'].map(n=>pic(n));ready();
 requestAnimationFrame(loop);
 }
